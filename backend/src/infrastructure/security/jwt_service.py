@@ -3,11 +3,15 @@ from uuid import UUID
 
 from jose import jwt
 
+from src.config import get_required_env
+
 
 class JWTService:
-    SECRET_KEY = "CHANGE_THIS_SECRET_KEY"
     ALGORITHM = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES = 60
+
+    def __init__(self):
+        self.secret_key = get_required_env("SECRET_KEY")
 
     def create_access_token(self, user_id: UUID, email: str) -> str:
         expire = datetime.utcnow() + timedelta(
@@ -22,13 +26,13 @@ class JWTService:
 
         return jwt.encode(
             payload,
-            self.SECRET_KEY,
+            self.secret_key,
             algorithm=self.ALGORITHM,
         )
 
     def decode_token(self, token: str) -> dict:
         return jwt.decode(
             token,
-            self.SECRET_KEY,
+            self.secret_key,
             algorithms=[self.ALGORITHM],
         )

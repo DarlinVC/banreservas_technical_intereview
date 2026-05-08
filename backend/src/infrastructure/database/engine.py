@@ -3,8 +3,9 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 from sqlalchemy import Column, DateTime, ForeignKey, UUID
 from datetime import datetime
 import uuid
-import os
 import logging
+
+from src.config import get_required_env
 
 logger = logging.getLogger(__name__)
 
@@ -22,7 +23,11 @@ class BaseModelWithTenant(BaseModel):
     tenant_id = Column(UUID(as_uuid=True), ForeignKey('tenants.id'), nullable=False)
 
 # Database connection configuration
-DATABASE_URL = os.getenv("DATABASE_URL", 'postgresql://localhost:5432/restaurant_banreservas').replace("postgresql://", "postgresql+asyncpg://").split("?")[0]
+DATABASE_URL = (
+    get_required_env("DATABASE_URL")
+    .replace("postgresql://", "postgresql+asyncpg://")
+    .split("?")[0]
+)
 
 engine = create_async_engine(
     DATABASE_URL,
